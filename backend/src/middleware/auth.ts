@@ -10,8 +10,8 @@ export type Env = {
     ONEDRIVE_TENANT_ID?: string;
     ONEDRIVE_CLIENT_ID?: string;
     ONEDRIVE_CLIENT_SECRET?: string;
-    ONEDRIVE_DRIVE_ID?: string;
     ONEDRIVE_FOLDER?: string;
+    ONEDRIVE_REDIRECT_URI?: string;
     JWT_SECRET: string;
     ALLOWED_ORIGINS?: string;
     // Opsional: URL frontend untuk tautan reset password (default origin Pages).

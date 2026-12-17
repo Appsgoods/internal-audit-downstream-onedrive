@@ -67,33 +67,32 @@ lokal bersih: login semua peran, CRUD temuan, workflow PIC→Auditor→tutup,
 bukti, komentar, notifikasi, dashboard, display settings, saved views, diff
 versi, revisi per plan, profil & presence, import CSV, dan backup JSON.
 
-## Penyimpanan bukti di OneDrive (Microsoft Graph)
+## Penyimpanan bukti di OneDrive (Microsoft Graph, delegated)
 
-`STORAGE_PROVIDER=onedrive` (default di `wrangler.toml` `[vars]`) memakai
-app-only token hasil client credentials dan menyimpan berkas di
-`<ONEDRIVE_FOLDER>/evidence/<finding>/<plan>/<uuid>.<ext>` (folder default
-`IA-DS/evidence`).
+`STORAGE_PROVIDER=onedrive` (default di `wrangler.toml` `[vars]`) menyimpan bukti
+di OneDrive akun yang dihubungkan Super Admin lewat panel **Admin → Koneksi
+OneDrive**. Izin bersifat *delegated* (bukan application permission), token
+disimpan di tabel D1 `onedrive_auth` dan tidak pernah dikirim ke frontend.
 
-1. Azure Portal → *Microsoft Entra ID* → *App registrations* → **New registration**
-   (single tenant). Catat **Application (client) ID** dan **Directory (tenant) ID**.
-2. *Certificates & secrets* → **New client secret** → catat nilainya.
-3. *API permissions* → tambah **Microsoft Graph → Application permissions →
-   `Files.ReadWrite.All`** → **Grant admin consent**.
-4. Tentukan drive tujuan (OneDrive pengguna atau Shared Library):
-   `GET https://graph.microsoft.com/v1.0/users/<email>/drive` atau
-   `/sites/<site>/drive` → salin `id` sebagai `ONEDRIVE_DRIVE_ID`.
-5. Set secret Worker:
-   ```bash
-   cd backend
-   npx wrangler secret put ONEDRIVE_TENANT_ID
-   npx wrangler secret put ONEDRIVE_CLIENT_ID
-   npx wrangler secret put ONEDRIVE_CLIENT_SECRET
-   npx wrangler secret put ONEDRIVE_DRIVE_ID
-   # opsional: ONEDRIVE_FOLDER (default IA-DS/evidence)
-   ```
+1. Azure Portal → *Microsoft Entra ID* → *App registrations* → aplikasi Anda.
+2. **Authentication → Add a platform → Web** dan daftarkan Redirect URI persis:
+   `https://internal-audit-downstream-onedrive-backend.yudatriutomo6.workers.dev/api/onedrive/callback`
+   (URL ini juga ditampilkan di panel Admin; `ONEDRIVE_REDIRECT_URI` dapat menimpanya).
+3. **API permissions → Add a permission → Microsoft Graph → Delegated permissions**:
+   `Files.ReadWrite`, `User.Read`, `offline_access`, `openid`, `profile`, lalu
+   *Grant admin consent* bila diminta.
+4. Secret Worker: `ONEDRIVE_TENANT_ID`, `ONEDRIVE_CLIENT_ID`,
+   `ONEDRIVE_CLIENT_SECRET` (client secret app registration), opsional
+   `ONEDRIVE_FOLDER` (default `IA-DS/evidence`). **Tidak ada `ONEDRIVE_DRIVE_ID`**.
+5. Login sebagai Super Admin → **Admin → Koneksi OneDrive → Hubungkan OneDrive**
+   → login Microsoft sebagai akun tujuan → kembali ke Admin dengan status
+   "Terhubung · akun".
 
-Tanpa kredensial lengkap, unggah bukti membalas error konfigurasi yang
-menyebut kunci yang hilang; aplikasi lain tetap berjalan.
+Perilaku penyimpanan: berkas ≤ 4 MB diunggah `PUT /me/drive/root:/IA-DS/evidence/{nama-file}:/content`;
+berkas lebih besar memakai `createUploadSession` (chunk 10 MB). Bila refresh
+token kedaluwarsa/dicabut, token dihapus dari D1 dan aplikasi menampilkan pesan
+jelas agar Super Admin menghubungkan ulang. `refresh_token` baru hasil rotasi
+Microsoft disimpan kembali ke D1.
 
 ## Deploy produksi (manual) — resource BARU, terpisah dari IA-DS
 

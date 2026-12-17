@@ -61,6 +61,11 @@ export default function AdminSettings({ user }: { user: User }) {
   const [evidenceBusy, setEvidenceBusy] = useState<string | null>(null);
   const [backupBusy, setBackupBusy] = useState(false);
   const [backupProgress, setBackupProgress] = useState<string | null>(null);
+  const [odStatus, setOdStatus] = useState<{
+    connected: boolean; account_name: string | null; last_error: string | null;
+    folder: string; redirect_uri: string; expires_at: string | null;
+  } | null>(null);
+  const [odBusy, setOdBusy] = useState(false);
   const { onlineById, loaded: presenceLoaded } = usePicPresence();
   const [deleteTarget, setDeleteTarget] = useState<EvidenceRow | null>(null);
   const [downloadedIds, setDownloadedIds] = useState<Set<string>>(new Set());
@@ -143,6 +148,32 @@ export default function AdminSettings({ user }: { user: User }) {
       notify.error(err instanceof Error ? err.message : "Gagal menetapkan PIC");
     } finally {
       setAssignBusy(false);
+    }
+  }
+
+  async function connectOneDrive() {
+    if (odBusy) return;
+    setOdBusy(true);
+    try {
+      const res = await api<{ url: string }>("/api/onedrive/connect");
+      window.location.href = res.url;
+    } catch (e) {
+      notify.error(e instanceof Error ? e.message : "Gagal memulai koneksi OneDrive");
+      setOdBusy(false);
+    }
+  }
+  async function disconnectOneDrive() {
+    if (odBusy) return;
+    setOdBusy(true);
+    try {
+      await api("/api/onedrive/disconnect", { method: "POST" });
+      notify.success("Koneksi OneDrive diputuskan");
+      const fresh = await api<typeof odStatus>("/api/onedrive/status");
+      setOdStatus(fresh);
+    } catch (e) {
+      notify.error(e instanceof Error ? e.message : "Gagal memutuskan OneDrive");
+    } finally {
+      setOdBusy(false);
     }
   }
 
@@ -296,6 +327,21 @@ export default function AdminSettings({ user }: { user: User }) {
   useEffect(() => {
     load();
     loadEvidence();
+    api<typeof odStatus>("/api/onedrive/status").then(setOdStatus).catch(() => setOdStatus(null));
+    // Hasil callback OAuth Microsoft (?onedrive=connected|error) ditampilkan sekali.
+    const params = new URLSearchParams(window.location.search);
+    const result = params.get("onedrive");
+    if (result) {
+      if (result === "connected") {
+        const acc = params.get("account");
+        notify.success(`OneDrive terhubung${acc ? `: ${acc}` : ""}`);
+      } else {
+        notify.error(`Gagal menghubungkan OneDrive: ${params.get("reason") || "tidak diketahui"}`);
+      }
+      params.delete("onedrive"); params.delete("reason"); params.delete("account");
+      window.history.replaceState({}, "", `${window.location.pathname}${params.toString() ? `?${params}` : ""}`);
+      api<typeof odStatus>("/api/onedrive/status").then(setOdStatus).catch(() => undefined);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -583,6 +629,45 @@ export default function AdminSettings({ user }: { user: User }) {
           </div>
         )}
       </div>
+
+      {/* Koneksi OneDrive (delegated) */}
+      <section className="glass-panel rounded-2xl p-5" aria-label="Koneksi OneDrive">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="font-bold text-slate-900">Koneksi OneDrive</h3>
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-500">
+              Bukti disimpan ke OneDrive akun yang Anda hubungkan. Izin bersifat <em>delegated</em> (sebatas akun itu),
+              dan token hanya disimpan di server — tidak pernah dikirim ke browser.
+            </p>
+          </div>
+          <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold ${odStatus?.connected ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-amber-200 bg-amber-50 text-amber-700"}`}>
+            <span className={`h-2 w-2 rounded-full ${odStatus?.connected ? "bg-emerald-500" : "bg-amber-400"}`} aria-hidden="true" />
+            {odStatus === null ? "Memeriksa…" : odStatus.connected ? `Terhubung${odStatus.account_name ? ` · ${odStatus.account_name}` : ""}` : "Belum terhubung"}
+          </span>
+        </div>
+        {odStatus?.last_error && (
+          <div role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm leading-relaxed text-red-800">
+            <strong className="font-bold">Koneksi bermasalah:</strong> {odStatus.last_error}
+            <div className="mt-1">Hubungkan ulang lewat tombol di bawah.</div>
+          </div>
+        )}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => void connectOneDrive()} disabled={odBusy} className="btn-primary px-4">
+            {odBusy ? "Memproses…" : odStatus?.connected ? "Hubungkan Ulang" : "Hubungkan OneDrive"}
+          </button>
+          {odStatus?.connected && (
+            <button type="button" onClick={() => void disconnectOneDrive()} disabled={odBusy} className="btn-secondary px-4">
+              Putuskan
+            </button>
+          )}
+        </div>
+        {odStatus && (
+          <dl className="mt-4 grid gap-1.5 text-xs text-slate-500">
+            <div className="flex flex-wrap gap-1"><dt className="font-bold text-slate-600">Folder tujuan:</dt><dd className="font-mono">{odStatus.folder}</dd></div>
+            <div className="flex flex-wrap gap-1"><dt className="font-bold text-slate-600">Redirect URI (daftarkan di Azure Portal):</dt><dd className="break-all font-mono">{odStatus.redirect_uri}</dd></div>
+          </dl>
+        )}
+      </section>
 
       {/* Backup & Penyimpanan Bukti */}
       <section className="glass-panel rounded-xl overflow-hidden">

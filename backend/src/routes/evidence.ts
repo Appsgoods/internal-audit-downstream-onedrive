@@ -41,8 +41,13 @@ app.post("/upload", async (c) => {
   const ext = getSafeUploadExtension(file.type, file.name);
   const r2Key = `evidence/${findingId}/${actionPlanId}/${crypto.randomUUID()}.${ext}`;
   const safeName = sanitizeFileName(file.name);
-  const storage = getEvidenceStorage(c.env);
-  await storage.put(r2Key, file.stream(), file.type);
+  let storage;
+  try {
+    storage = getEvidenceStorage(c.env);
+    await storage.put(r2Key, file.stream(), file.type);
+  } catch (err) {
+    return c.json({ message: err instanceof Error ? err.message : "Penyimpanan bukti tidak tersedia" }, 503);
+  }
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   try {
@@ -99,7 +104,12 @@ app.get("/:id", async (c) => {
   });
   if (!viewCheck.ok) return c.json({ message: viewCheck.message }, viewCheck.status);
   if (user.role === "PIC" && ev.pic_id !== user.id) return c.json({ message: "Akses ditolak" }, 403);
-  const object = await getEvidenceStorage(c.env).get(ev.r2_key);
+  let object;
+  try {
+    object = await getEvidenceStorage(c.env).get(ev.r2_key);
+  } catch (err) {
+    return c.json({ message: err instanceof Error ? err.message : "Penyimpanan bukti tidak tersedia" }, 503);
+  }
   if (!object) return c.json({ message: "File fisik tidak ditemukan" }, 404);
   const safeName = sanitizeFileName(String(ev.file_name || "evidence"));
   return new Response(object.body, { headers: {
