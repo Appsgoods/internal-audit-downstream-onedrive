@@ -1,0 +1,9 @@
+name = "internal-audit-downstream-onedrive-frontend"
+compatibility_date = "2024-12-01"
+
+# Frontend SPA di-deploy sebagai Worker static assets (model terbaru
+# Cloudflare, menggantikan Pages). Fallback SPA agar semua route
+# (/findings, /admin, ...) dilayani index.html.
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"

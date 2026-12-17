@@ -10,7 +10,7 @@ crons = ["0 17 * * *"] # 00:00 WIB setiap hari; snapshot hanya dibuat pada tangg
 [[d1_databases]]
 binding = "DB"
 database_name = "internal-audit-downstream-onedrive"
-database_id = "BUAT-D1-BARU-DAN-ISI-ID-INI"
+database_id = "035aff12-8605-4d87-b56b-bcfa1a097cbe"
 migrations_dir = "migrations"
 
 # R2 hanya untuk pengembangan lokal/uji (STORAGE_PROVIDER=r2).
@@ -19,11 +19,9 @@ migrations_dir = "migrations"
 [vars]
 STORAGE_PROVIDER = "onedrive"
 ONEDRIVE_FOLDER = "IA-DS/evidence"
+ALLOWED_ORIGINS = "https://internal-audit-downstream-onedrive-frontend.yudatriutomo6.workers.dev"
 
 # Binding R2 untuk bukti (fallback lokal)
-[[r2_buckets]]
-binding = "EVIDENCE_BUCKET"
-bucket_name = "internal-audit-downstream-onedrive-local"
 
 # Secret wajib (isi lewat: wrangler secret put NAMA_SECRET):
 #   JWT_SECRET
