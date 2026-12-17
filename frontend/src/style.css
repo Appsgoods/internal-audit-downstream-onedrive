@@ -1,0 +1,274 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+  body {
+    @apply bg-app text-slate-800 antialiased;
+    /* Mesh gradien lembut khas 2026: dua cahaya aurora tipis di atas latar terang */
+    background-image:
+      radial-gradient(1100px 520px at 88% -8%, rgba(45, 212, 191, 0.16), transparent 62%),
+      radial-gradient(900px 520px at -12% 108%, rgba(99, 102, 241, 0.12), transparent 58%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(13, 148, 136, 0.22);
+  }
+
+  select {
+    color-scheme: light;
+  }
+
+  select option {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-slate-300 rounded-full hover:bg-slate-400;
+  }
+
+  /* Ring fokus terlihat untuk semua elemen interaktif (keyboard) */
+  :focus-visible {
+    outline: 2px solid #0d9488;
+    outline-offset: 2px;
+  }
+
+  /* Cetak laporan eksekutif: tinta gelap di kertas putih, chrome aplikasi disembunyikan via print:hidden */
+  @media print {
+    *, *::before, *::after {
+      background: transparent !important;
+      color: #111827 !important;
+      border-color: #d1d5db !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+    body { @apply bg-white; }
+    main { overflow: visible !important; }
+    /* Shell aplikasi (Layout) dikunci setinggi layar dengan overflow tersembunyi;
+       tanpa ini laporan yang dicetak berhenti di layar pertama. */
+    html, body, #root { height: auto !important; }
+    .app-shell { display: block !important; height: auto !important; overflow: visible !important; }
+    .app-main-col { height: auto !important; overflow: visible !important; }
+    /* Warna bar chart & progress dipertahankan di kertas (spesifisitas kelas mengalahkan aturan * di atas).
+       Tanpa ini, batang komposisi cut-off dan bilah distribusi mencetak sebagai kotak kosong. */
+    .bg-emerald-400 { background-color: #34d399 !important; }
+    .bg-blue-400 { background-color: #60a5fa !important; }
+    .bg-teal-400 { background-color: #2dd4bf !important; }
+    .bg-amber-400 { background-color: #fbbf24 !important; }
+    .bg-red-400 { background-color: #f87171 !important; }
+    .bg-emerald-500 { background-color: #10b981 !important; }
+    .bg-blue-500 { background-color: #3b82f6 !important; }
+    .bg-teal-500 { background-color: #14b8a6 !important; }
+    .bg-teal-600 { background-color: #0d9488 !important; }
+    .bg-amber-500 { background-color: #f59e0b !important; }
+    .bg-red-500 { background-color: #ef4444 !important; }
+    .bg-cyan-500 { background-color: #06b6d4 !important; }
+    .bg-purple-500 { background-color: #a855f7 !important; }
+    /* Detail temuan hanya boleh terpotong oleh gulungan internalnya — buka semua saat cetak */
+    .detail-print-root { position: static !important; height: auto !important; overflow: visible !important; }
+    .detail-print-area { overflow: visible !important; height: auto !important; max-height: none !important; }
+    @page { margin: 12mm; }
+  }
+
+  /* Hormati prefers-reduced-motion: matikan animasi/transisi dekoratif */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * Permukaan panel standar aplikasi. Dulu berupa efek kaca berat
+   * (backdrop-blur + transparansi) di semua kartu; sekarang solid dan datar
+   * agar teks selalu terbaca dan rendering lebih enteng. Nama kelas lama
+   * dipertahankan supaya halaman lain tidak perlu diubah massal.
+   */
+  .glass-panel {
+    @apply border border-slate-900/[0.08] shadow-card transition-shadow duration-300 hover:shadow-pop;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(248, 250, 252, 0.94));
+  }
+
+  /* Shell aplikasi: tinggi viewport dinamis agar URL bar browser mobile
+     (yang mengubah 100vh) tidak memotong konten di tepi bawah layar. */
+  .app-shell {
+    @apply flex overflow-hidden;
+    background-color: #F2F6FA;
+    background-image:
+      radial-gradient(1100px 520px at 88% -8%, rgba(45, 212, 191, 0.16), transparent 62%),
+      radial-gradient(900px 520px at -12% 108%, rgba(99, 102, 241, 0.12), transparent 58%);
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* Tombol utama tunggal untuk seluruh aplikasi. Teal-700 solid + teks putih:
+     kontras ±5,3:1 (lolos AA) sekaligus terasa tegas/profesional di tema terang.
+     Sedikit "tekan" aktif (scale) agar terasa responsif, bukan kaku. */
+  .btn-primary {
+    @apply inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 px-3.5 py-1.5 text-sm font-semibold text-white shadow-glow transition-all duration-150 hover:-translate-y-px hover:brightness-110 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 disabled:hover:translate-y-0;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white/90 px-3.5 py-1.5 text-sm font-semibold text-slate-700 shadow-sm backdrop-blur-sm transition-all duration-150 hover:-translate-y-px hover:border-teal-600/40 hover:text-teal-800 hover:shadow-panel active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 disabled:hover:translate-y-0;
+  }
+
+  /* Varian aksi semantik — semua teks/latar lolos kontras AA:
+     success emerald-700/putih ±5,5:1, danger red-600/putih ±4,8:1, warning amber-400/tinta ±8,8:1. */
+  .btn-success {
+    @apply inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-emerald-800 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-warning {
+    @apply inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-1.5 text-sm font-semibold text-ink shadow-sm transition-all duration-150 hover:bg-amber-300 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-danger {
+    @apply inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg bg-red-600 px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-red-700 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-slate-600 transition-all duration-150 hover:bg-slate-900/[0.06] hover:text-slate-900 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  /* Layar sentuh: semua tombol kembali ke target sentuh 44px */
+  @media (pointer: coarse) {
+    .btn-primary, .btn-secondary, .btn-success, .btn-warning, .btn-danger, .btn-ghost, .field {
+      min-height: 44px;
+    }
+  }
+
+  /* Sel header tabel standar agar tidak menulis ulang rangkaian kelas di tiap halaman */
+  .th {
+    @apply px-4 py-2.5 text-left text-2xs font-bold uppercase tracking-wider text-slate-500;
+  }
+
+  /* Input/select/textarea standar: tinggi sentuh 44px, label wajib menyertai (lihat .field-label) */
+  .field {
+    @apply w-full min-h-[36px] rounded-xl border border-slate-900/15 bg-white px-3 py-2 text-sm text-slate-900 shadow-inner placeholder:text-slate-400 transition-all focus:border-teal-500 focus:outline-none focus:ring-4 focus:ring-teal-600/15 hover:border-slate-300;
+  }
+
+  .field-label {
+    @apply mb-1 block text-xs font-semibold text-slate-600;
+  }
+}
+
+@layer utilities {
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fadeIn {
+    animation: fadeIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Toast: masuk dari kanan dengan sedikit skala, keluar merapat ke kanan */
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(28px) scale(0.96); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  .animate-toastIn {
+    animation: toastIn 0.34s cubic-bezier(0.21, 1.02, 0.73, 1) both;
+  }
+
+  @keyframes toastOut {
+    from { opacity: 1; transform: translateX(0) scale(1); }
+    to { opacity: 0; transform: translateX(24px) scale(0.96); }
+  }
+  .animate-toastOut {
+    animation: toastOut 0.24s ease-in both;
+  }
+
+  /* Bar sisa waktu toast — durasi diatur inline agar sinkron dengan timer JS */
+  @keyframes toastBar {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
+  .animate-toastBar {
+    transform-origin: left;
+    animation-name: toastBar;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+  }
+
+  /* Panel lonceng notifikasi: turun halus dari bawah tombol */
+  @keyframes dropIn {
+    from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .animate-dropIn {
+    animation: dropIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  /* Dekorasi ambient 2026: orb aurora melayang lambat (dimatikan reduced-motion global) */
+  @keyframes auroraDrift {
+    from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
+    to { transform: translate3d(26px, -18px, 0) scale(1.14); opacity: 1; }
+  }
+  .animate-aurora {
+    animation: auroraDrift 11s ease-in-out infinite alternate;
+  }
+
+  @keyframes floaty {
+    from { transform: translateY(0); }
+    to { transform: translateY(-12px); }
+  }
+  .animate-floaty {
+    animation: floaty 7s ease-in-out infinite alternate;
+  }
+
+  /* Pola grid tipis untuk panel gelap (login/sidebar) */
+  .bg-grid-dark {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  /* Latar mesh aplikasi (dipakai halaman login) */
+  .app-mesh {
+    background-color: #F2F6FA;
+    background-image:
+      radial-gradient(1100px 520px at 88% -8%, rgba(45, 212, 191, 0.18), transparent 62%),
+      radial-gradient(900px 520px at -12% 108%, rgba(99, 102, 241, 0.13), transparent 58%);
+  }
+
+  .select-chevron {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2364748b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1.15rem 1.15rem;
+  }
+
+  @keyframes slideIn {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+  .animate-slideIn {
+    animation: slideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+/* Mouse/trackpad: target 44px inline menjadi 36px agar UI padat; layar sentuh tetap 44px. */
+@media (pointer: fine) {
+  .min-h-\[44px\] {
+    min-height: 36px;
+  }
+}

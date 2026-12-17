@@ -1,0 +1,32 @@
+name = "internal-audit-downstream-onedrive-backend"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[triggers]
+crons = ["0 17 * * *"] # 00:00 WIB setiap hari; snapshot hanya dibuat pada tanggal 1
+
+# Binding D1 (database utama)
+[[d1_databases]]
+binding = "DB"
+database_name = "internal-audit-downstream-onedrive"
+database_id = "BUAT-D1-BARU-DAN-ISI-ID-INI"
+migrations_dir = "migrations"
+
+# R2 hanya untuk pengembangan lokal/uji (STORAGE_PROVIDER=r2).
+# Produksi varian ini memakai OneDrive: set STORAGE_PROVIDER=onedrive.
+
+[vars]
+STORAGE_PROVIDER = "onedrive"
+ONEDRIVE_FOLDER = "IA-DS/evidence"
+
+# Binding R2 untuk bukti (fallback lokal)
+[[r2_buckets]]
+binding = "EVIDENCE_BUCKET"
+bucket_name = "internal-audit-downstream-onedrive-local"
+
+# Secret wajib (isi lewat: wrangler secret put NAMA_SECRET):
+#   JWT_SECRET
+#   BOOTSTRAP_ADMIN_EMAIL
+#   BOOTSTRAP_ADMIN_PASSWORD
+#
