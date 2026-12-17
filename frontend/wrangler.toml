@@ -1,4 +1,4 @@
-name = "internal-audit-downstream-onedrive-frontend"
+name = "ia-ds-onedrive"
 compatibility_date = "2024-12-01"
 
 # Frontend SPA di-deploy sebagai Worker static assets (model terbaru

@@ -19,8 +19,8 @@ migrations_dir = "migrations"
 [vars]
 STORAGE_PROVIDER = "onedrive"
 ONEDRIVE_FOLDER = "IA-DS/evidence"
-ALLOWED_ORIGINS = "https://internal-audit-downstream-onedrive-frontend.yudatriutomo6.workers.dev"
-APP_BASE_URL = "https://internal-audit-downstream-onedrive-frontend.yudatriutomo6.workers.dev"
+ALLOWED_ORIGINS = "https://ia-ds-onedrive.yudatriutomo6.workers.dev"
+APP_BASE_URL = "https://ia-ds-onedrive.yudatriutomo6.workers.dev"
 ONEDRIVE_REDIRECT_URI = "https://internal-audit-downstream-onedrive-backend.yudatriutomo6.workers.dev/api/onedrive/callback"
 
 # Binding R2 untuk bukti (fallback lokal)
