@@ -1,5 +1,9 @@
+// URL Worker produksi sebagai fallback bila env VITE_API_URL tidak terisi
+// pada build (mis. Pages Git build tanpa environment variable dashboard).
+// Mode dev tetap memakai proxy Vite (/api -> localhost:8787) dengan base kosong.
+const PRODUCTION_API_URL = "https://internal-audit-downstream-onedrive-backend.yudatriutomo6.workers.dev";
 const RAW_API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
-const API_BASE = RAW_API_URL.trim().replace(/\/+$/, "");
+const API_BASE = (RAW_API_URL.trim() || (import.meta.env.DEV ? "" : PRODUCTION_API_URL)).replace(/\/+$/, "");
 export const isApiConfigured = import.meta.env.DEV || API_BASE.length > 0;
 const TOKEN_KEY = "ia_ds_token";
 
