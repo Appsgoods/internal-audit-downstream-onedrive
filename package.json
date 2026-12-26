@@ -1,0 +1,9 @@
+{
+  "name": "internal-audit-downstream-onedrive",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root delegasi build: Cloudflare Pages yang root direktorinya repo root menjalankan npm clean-install di sini, lalu npm run build. Build aplikasi ada di frontend/ (Vite). Hasilnya tersedia di frontend/dist dan disalin ke dist/ root agar cocok dengan kedua pengaturan build output.",
+  "scripts": {
+    "build": "npm --prefix frontend ci && npm --prefix frontend run build && rm -rf dist && cp -r frontend/dist dist"
+  }
+}
