@@ -51,7 +51,7 @@ Untuk build produksi, `VITE_API_URL` wajib menunjuk URL Worker (tanpa
 trailing slash), misalnya:
 
 ```bash
-VITE_API_URL=https://internal-audit-downstream-onedrive-backend.<subdomain>.workers.dev npm run build
+VITE_API_URL=https://internal-audit-downstream-onedrive-backend.yudatriutomo6.workers.dev npm run build
 ```
 
 ## Verifikasi sebelum rilis
@@ -108,9 +108,33 @@ npx wrangler d1 create internal-audit-downstream-onedrive   # salin database_id 
 npx wrangler d1 migrations apply internal-audit-downstream-onedrive --remote
 npm run deploy                                             # Worker varian OneDrive
 cd ../frontend
-VITE_API_URL=https://internal-audit-downstream-onedrive-backend.<subdomain>.workers.dev npm run build
-../backend/node_modules/.bin/wrangler pages deploy dist --project-name=internal-audit-downstream-onedrive --branch=main
+VITE_API_URL=https://internal-audit-downstream-onedrive-backend.yudatriutomo6.workers.dev npm run build
+npx wrangler pages deploy dist --project-name=ia-downstream --branch=main
 curl https://<worker>/health
+```
+
+Frontend produksi adalah **Cloudflare Pages project `ia-downstream`**
+(`https://ia-downstream.pages.dev`, sesuai `ALLOWED_ORIGINS` backend) — bukan
+Worker, dan nama project-nya bukan `internal-audit-downstream-onedrive`
+(itulah nama backend/D1). **Hanya folder `frontend/dist` hasil `vite build`
+yang boleh di-deploy.** Jangan pernah deploy folder `frontend/` sumber:
+`frontend/index.html` sumber menunjuk `/src/main.tsx` (entry dev server),
+yang di Pages disajikan sebagai `application/octet-stream` sehingga modul
+gagal dimuat ("Failed to load module script: ... MIME type of
+'application/octet-stream'"). `npm run build` kini menjalankan
+`scripts/verify-dist.mjs` dan gagal bila `dist/index.html` tidak menunjuk
+`/assets/index-<hash>.js`; `npm run deploy:pages` menjalankan build +
+verifikasi itu lalu `wrangler pages deploy dist`. frontend/wrangler.toml
+Menetapkan `pages_build_output_dir = "./dist"` untuk project yang sama.
+Bila deploy lewat integrasi Git di dashboard Pages, set build command
+`npm run build` dengan root `frontend/` dan build output directory `dist`
+(bukan `frontend/`).
+
+Verifikasi tanpa token (GET saja) sebelum/sesudah deploy:
+
+```bash
+grep -o 'src="[^"]*"' frontend/dist/index.html   # wajib: /assets/index-<hash>.js
+curl -s https://ia-downstream.pages.dev/ | grep -o 'src="[^"]*"'   # harus sama, bukan /src/main.tsx
 ```
 
 Selain itu set `ALLOWED_ORIGINS` berisi origin Pages varian ini bila berbeda

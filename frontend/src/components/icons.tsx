@@ -33,6 +33,7 @@ const PATHS = {
   keyRound: "M2.6 18.1A4 4 0 0 0 7 21c.6 0 1.4-.3 2-1L16.5 12.5a3.5 3.5 0 0 0-4.9-4.9L8 11.1a2.5 2.5 0 0 0-2.5-.5l-3 3A2.5 2.5 0 0 0 2.6 18.1zM16 8l2 2M17.5 10.5l1.5 1.5",
   trash: "M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6",
   user: "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+  package: "M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v9",
 } as const;
 
 export type IconName = keyof typeof PATHS;

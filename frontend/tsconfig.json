@@ -14,5 +14,13 @@
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts"],
+  // StockAtk.tsx adalah draft fitur yang belum selesai & belum di-wire:
+  // tidak diimpor App.tsx (tidak ada route), dan masih mengimpor paket yang
+  // tidak ada di dependencies (antd, @ant-design/icons, react-redux).
+  // Halaman yatim ini tidak ikut ter-build ke produksi (Vite hanya
+  // mem-bundle entry), jadi dikeluarkan dari typecheck produksi agar tidak
+  // memblokir build rilis. Hapus baris exclude ini begitu halaman selesai
+  // ditulis dengan stack aplikasi (React + lib/api) dan di-route di App.tsx.
+  "exclude": ["src/pages/StockAtk.tsx"]
 }
