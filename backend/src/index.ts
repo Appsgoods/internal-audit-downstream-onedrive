@@ -15,6 +15,7 @@ import notificationRoutes from "./routes/notifications";
 import settingsRoutes from "./routes/settings";
 import savedViewsRoutes from "./routes/saved-views";
 import oneDriveRoutes from "./routes/onedrive";
+import stockAtkRoutes from "./routes/stock-atk";
 
 const app = new Hono<Env>();
 
@@ -94,6 +95,8 @@ app.use("/api/onedrive/status", auth);
 app.use("/api/onedrive/disconnect", auth);
 app.use("/api/saved-views", auth);
 app.use("/api/saved-views/*", auth);
+app.use("/api/stock-atk", auth);
+app.use("/api/stock-atk/*", auth);
 // Import massal temuan: hanya Auditor dan Super Admin (role "Admin" pada model role yang ada).
 app.use("/api/findings/import", auth, allow("Auditor", "Admin"));
 
@@ -109,6 +112,7 @@ app.route("/api/notifications", notificationRoutes);
 app.route("/api/settings", settingsRoutes);
 app.route("/api/onedrive", oneDriveRoutes);
 app.route("/api/saved-views", savedViewsRoutes);
+app.route("/api/stock-atk", stockAtkRoutes);
 
 app.notFound((c) => c.json({ message: "Endpoint tidak ditemukan" }, 404));
 app.onError((err, c) => {

@@ -10,6 +10,7 @@ import { api, getToken, setToken } from "./lib/api";
 import type { User } from "./types";
 import AuditLogs from "./pages/AuditLogs";
 import Notifications from "./pages/Notifications";
+import StockAtk from "./pages/StockAtk";
 import { DisplaySettingsProvider } from "./lib/displaySettings";
 import { notify } from "./lib/toast";
 import ResetPassword from "./pages/ResetPassword";
@@ -185,6 +186,7 @@ export default function App() {
             <Route path="/audit-logs" element={<AuditLogs />} />
           )}
           <Route path="/notifications" element={<Notifications />} />
+          <Route path="/stock-atk" element={<StockAtk user={user} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>
