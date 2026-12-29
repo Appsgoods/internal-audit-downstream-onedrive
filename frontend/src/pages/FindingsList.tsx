@@ -930,7 +930,7 @@ export default function FindingsList({ user }: { user: User }) {
       </div>
 
       <div className="glass-panel hidden overflow-hidden rounded-xl md:block">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto lazy-render">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="border-b border-slate-900/[0.08] bg-slate-900/[0.03]">
               <tr>

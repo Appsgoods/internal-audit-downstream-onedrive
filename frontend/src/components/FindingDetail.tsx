@@ -229,7 +229,11 @@ export default function FindingDetail({ findingId, user, onClose }: { findingId:
     const seq = loadSeqRef.current;
     try {
       const res = await api<{ data: Comment[] }>(`/api/comments/${findingId}`);
-      if (loadSeqRef.current === seq) setComments(res.data || []);
+      if (loadSeqRef.current !== seq) return;
+      const next = res.data || [];
+      // Polling tanpa perubahan tidak boleh me-render ulang dialog temuan
+      // (DOM besar: diskusi + aktivitas + versi).
+      setComments((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
     } catch { /* diamkan polling error */ }
   }
 

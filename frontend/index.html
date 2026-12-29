@@ -11,6 +11,9 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/assets/logo.png" />
     <link rel="apple-touch-icon" href="/assets/logo.png" />
+    <!-- Buka koneksi (DNS+TLS) ke backend lebih awal: ~10 request API saat
+         load pertama tidak menunggu handshake di tengah eksekusi JS. -->
+    <link rel="preconnect" href="https://internal-audit-downstream-onedrive-backend.yudatriutomo6.workers.dev" crossorigin />
     <title>IA-DS | Internal Audit Downstream</title>
     <!-- Font Inter self-host lewat Fontsource (diimpor di src/main.tsx) -->
   </head>

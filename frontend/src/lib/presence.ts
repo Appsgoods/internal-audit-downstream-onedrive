@@ -27,7 +27,17 @@ export function usePicPresence(enabled = true) {
       try {
         const res = await api<{ data: PicPresence[] }>("/api/auth/presence");
         if (!active) return;
-        setPics(res.data || []);
+        const next = res.data || [];
+        // Hanya update bila berubah — poller 30 detik yang selalu menaruh array
+        // baru akan me-render ulang FindingsList & teman-temannya tiap kali.
+        setPics((prev) =>
+          prev.length === next.length && prev.every((p, i) => {
+            const q = next[i];
+            return p.id === q.id && p.online === q.online && p.last_seen_at === q.last_seen_at && p.nama === q.nama;
+          })
+            ? prev
+            : next,
+        );
         setLoaded(true);
       } catch {
         /* abaikan — indikator online bersifat informatif */

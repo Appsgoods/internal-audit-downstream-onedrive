@@ -285,7 +285,7 @@ export default function StockAtk({ user }: { user: User }) {
         {perluDibeli.length === 0 ? (
           <p className="mt-2 text-sm text-slate-600">Tidak ada barang yang habis atau menipis.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-3 overflow-x-auto lazy-render">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-900/10 text-slate-500">
@@ -342,7 +342,7 @@ export default function StockAtk({ user }: { user: User }) {
         {items.length === 0 ? (
           <div className="mt-4"><EmptyState icon="package" title="Tidak ada barang" desc="Tidak ada barang yang cocok dengan filter. Tambahkan barang baru atau ubah filter pencarian." /></div>
         ) : (
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-3 overflow-x-auto lazy-render">
             <table className="w-full min-w-[920px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-900/10 text-slate-500">
@@ -402,7 +402,7 @@ export default function StockAtk({ user }: { user: User }) {
         {transactions.length === 0 ? (
           <p className="mt-2 text-sm text-slate-600">Belum ada transaksi.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-3 overflow-x-auto lazy-render">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-900/10 text-slate-500">
