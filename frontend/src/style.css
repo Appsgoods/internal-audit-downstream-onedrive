@@ -215,12 +215,15 @@
     animation: dropIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  /* Dekorasi ambient 2026: orb aurora melayang lambat (dimatikan reduced-motion global) */
+  /* Dekorasi ambient 2026: orb aurora melayang lambat (dimatikan reduced-motion global)
+     Hemat-GPU: tanpa scale (scale pada elemen blur memaksa raster ulang tiap frame →
+     laptop panas). Translasi murni + will-change = komposit murah di lapisan sendiri. */
   @keyframes auroraDrift {
-    from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
-    to { transform: translate3d(26px, -18px, 0) scale(1.14); opacity: 1; }
+    from { transform: translate3d(0, 0, 0); opacity: 0.75; }
+    to { transform: translate3d(26px, -18px, 0); opacity: 1; }
   }
   .animate-aurora {
+    will-change: transform, opacity;
     animation: auroraDrift 11s ease-in-out infinite alternate;
   }
 
@@ -229,6 +232,7 @@
     to { transform: translateY(-12px); }
   }
   .animate-floaty {
+    will-change: transform;
     animation: floaty 7s ease-in-out infinite alternate;
   }
 
