@@ -6,6 +6,12 @@ export function fmtDateTime(value?: string | null): string {
   return Number.isNaN(d.getTime()) ? "-" : d.toLocaleString("id-ID");
 }
 
+/** Format rupiah tanpa simbol ("Rp1.234.567" atau "-Rp1.234.567" untuk negatif). */
+export function fmtRupiah(value: number): string {
+  const abs = Math.abs(Math.round(value)).toLocaleString("id-ID");
+  return `${value < 0 ? "-" : ""}Rp${abs}`;
+}
+
 /** Waktu relatif ringkas ("baru saja", "5 menit lalu", dst.); >30 hari jatuh ke tanggal absolut. */
 export function waktuRelatif(value?: string | null): string {
   if (!value) return "-";

@@ -26,6 +26,7 @@ const NAV_ITEMS: { to: string; label: string; icon: IconName; end: boolean; grou
   { to: "/findings", label: "Temuan", icon: "list", end: true, group: "Ringkasan", roles: ["Admin", "Auditor", "PIC"] },
   { to: "/findings/import", label: "Import Temuan", icon: "upload", end: false, group: "Sistem", roles: ["Admin", "Auditor"] },
   { to: "/stock-atk", label: "Stock ATK", icon: "package", end: false, group: "Sistem", roles: ["Admin", "Auditor", "PIC"] },
+  { to: "/petty-cash", label: "Petty Cash", icon: "wallet", end: false, group: "Sistem", roles: ["Admin", "Auditor"] },
   { to: "/audit-logs", label: "Jejak Audit", icon: "fileText", end: false, group: "Sistem", roles: ["Admin", "Auditor"] },
   { to: "/admin", label: "Admin", icon: "sliders", end: false, group: "Sistem", roles: ["Admin"] },
 ];
@@ -46,6 +47,8 @@ const PAGE_META: Record<string, string> = {
   "/findings/import": "Import Temuan",
   "/audit-logs": "Jejak Audit",
   "/notifications": "Pusat Notifikasi",
+  "/stock-atk": "Stock ATK",
+  "/petty-cash": "Buku Petty Cash",
   "/admin": "Pengaturan Admin",
 };
 
