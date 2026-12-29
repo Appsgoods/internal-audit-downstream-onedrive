@@ -79,6 +79,11 @@
     /* Detail temuan hanya boleh terpotong oleh gulungan internalnya — buka semua saat cetak */
     .detail-print-root { position: static !important; height: auto !important; overflow: visible !important; }
     .detail-print-area { overflow: visible !important; height: auto !important; max-height: none !important; }
+    /* Cetak cash opname: border tabel dokumen harus hitam (spesifisitas mengalahkan
+       reset border-color #d1d5db di aturan * di atas) */
+    .opname-print table,
+    .opname-print td,
+    .opname-print th { border-color: #111827 !important; }
     @page { margin: 12mm; }
   }
 

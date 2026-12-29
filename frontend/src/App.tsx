@@ -12,6 +12,8 @@ import AuditLogs from "./pages/AuditLogs";
 import Notifications from "./pages/Notifications";
 import StockAtk from "./pages/StockAtk";
 import PettyCash from "./pages/PettyCash";
+import CashOpname from "./pages/CashOpname";
+import CashOpnamePrint from "./pages/CashOpnamePrint";
 import { DisplaySettingsProvider } from "./lib/displaySettings";
 import { notify } from "./lib/toast";
 import ResetPassword from "./pages/ResetPassword";
@@ -189,6 +191,8 @@ export default function App() {
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/stock-atk" element={<StockAtk user={user} />} />
           <Route path="/petty-cash" element={<PettyCash user={user} />} />
+          <Route path="/cash-opname" element={<CashOpname />} />
+          <Route path="/cash-opname/:id/cetak" element={<CashOpnamePrint />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>
